@@ -1,0 +1,108 @@
+#!/bin/bash
+## CSCE 735 HW4: Problems 1-4 in one Grace SLURM job
+#SBATCH --export=NONE
+#SBATCH --get-user-env=L
+#SBATCH --job-name=CSCE735_HW4
+#SBATCH --time=01:00:00
+#SBATCH --nodes=16
+#SBATCH --ntasks-per-node=4
+#SBATCH --mem=8G
+#SBATCH --output=hw4.%j.out
+
+set -euo pipefail
+module load intel
+cd "${SLURM_SUBMIT_DIR:-$PWD}"
+
+# Keep qsort_hypercube.cpp and qsort_hypercube_descending.cpp here.
+# qsort_hypercube.cpp must allow MAX_LIST_SIZE_PER_PROC >= 1310720000
+# for the weak-scaling, single-process baseline at p=64.
+mpiicpx -O2 -o qsort_hypercube.exe qsort_hypercube.cpp
+mpiicpx -O2 -o qsort_hypercube_descending.exe qsort_hypercube_descending.cpp
+
+OUT="hw4_results_${SLURM_JOB_ID}"
+mkdir -p "$OUT"
+
+# Run an MPI case, save its full log, check correctness and extract runtime.
+# Arguments: executable, process count, local size, initialization type, log label
+run_case() {
+    local exe="$1" p="$2" n="$3" type="$4" label="$5"
+    local logfile="$OUT/${label}.log"
+    echo "===== ${label}: p=${p}, n=${n}, type=${type} =====" >&2
+    if ! mpirun -np "$p" "./$exe" "$n" "$type" > "$logfile" 2>&1; then
+        cat "$logfile" >&2
+        echo "ERROR: MPI run failed: $label" >&2
+        exit 1
+    fi
+    if ! grep -q 'Congratulations. The list has been sorted correctly.' "$logfile"; then
+        cat "$logfile" >&2
+        echo "ERROR: sort verification failed: $label" >&2
+        exit 1
+    fi
+    local elapsed
+    elapsed=$(awk '/hypercube quicksort time =/ {print $NF; exit}' "$logfile")
+    if [[ -z "$elapsed" ]]; then
+        cat "$logfile" >&2
+        echo "ERROR: no runtime found: $label" >&2
+        exit 1
+    fi
+    echo "PASS: ${label}, time=${elapsed}s" >&2
+    printf '%s\n' "$elapsed"
+}
+
+# Problem 1: five required tests, ascending sort.
+printf 'p,local_n,type,time_seconds\n' > "$OUT/problem1_tests.csv"
+for spec in '2 4 -1' '4 4 -2' '8 4 -1' '16 4 0' '16 20480000 0'; do
+    read -r p n type <<< "$spec"
+    elapsed=$(run_case qsort_hypercube.exe "$p" "$n" "$type" "p1_p${p}_n${n}_type${type}")
+    printf '%s,%s,%s,%s\n' "$p" "$n" "$type" "$elapsed" >> "$OUT/problem1_tests.csv"
+done
+
+# Problem 4: same five tests, descending sort.
+printf 'p,local_n,type,time_seconds\n' > "$OUT/problem4_tests.csv"
+for spec in '2 4 -1' '4 4 -2' '8 4 -1' '16 4 0' '16 20480000 0'; do
+    read -r p n type <<< "$spec"
+    elapsed=$(run_case qsort_hypercube_descending.exe "$p" "$n" "$type" "p4_p${p}_n${n}_type${type}")
+    printf '%s,%s,%s,%s\n' "$p" "$n" "$type" "$elapsed" >> "$OUT/problem4_tests.csv"
+done
+
+# Problem 2: weak scaling, local n=20,480,000, type=0.
+# Each speedup compares against a p=1 run of the SAME TOTAL size (n*p).
+printf 'p,local_n,total_n,parallel_seconds,serial_seconds,speedup,efficiency\n' > "$OUT/problem2_weak.csv"
+declare -A weak_times
+for p in 1 2 4 8 16 32 64; do
+    weak_times[$p]=$(run_case qsort_hypercube.exe "$p" 20480000 0 "weak_p${p}")
+done
+for p in 1 2 4 8 16 32 64; do
+    total_n=$((20480000 * p))
+    if (( p == 1 )); then
+        serial="${weak_times[1]}"
+    else
+        serial=$(run_case qsort_hypercube.exe 1 "$total_n" 0 "weak_baseline_p${p}_n${total_n}")
+    fi
+    parallel="${weak_times[$p]}"
+    read -r speedup efficiency < <(awk -v t1="$serial" -v tp="$parallel" -v p="$p" 'BEGIN { s=t1/tp; printf "%.8f %.8f\n", s, s/p }')
+    printf '%s,%s,%s,%s,%s,%s,%s\n' "$p" 20480000 "$total_n" "$parallel" "$serial" "$speedup" "$efficiency" >> "$OUT/problem2_weak.csv"
+done
+
+# Problem 3: strong scaling, total n=20,480,000, type=0.
+# Reuse the p=1 time collected for weak scaling.
+printf 'p,local_n,total_n,parallel_seconds,serial_seconds,speedup,efficiency\n' > "$OUT/problem3_strong.csv"
+serial="${weak_times[1]}"
+for p in 1 2 4 8 16 32 64; do
+    local_n=$((20480000 / p))
+    if (( p == 1 )); then
+        parallel="$serial"
+    else
+        parallel=$(run_case qsort_hypercube.exe "$p" "$local_n" 0 "strong_p${p}")
+    fi
+    read -r speedup efficiency < <(awk -v t1="$serial" -v tp="$parallel" -v p="$p" 'BEGIN { s=t1/tp; printf "%.8f %.8f\n", s, s/p }')
+    printf '%s,%s,%s,%s,%s,%s,%s\n' "$p" "$local_n" 20480000 "$parallel" "$serial" "$speedup" "$efficiency" >> "$OUT/problem3_strong.csv"
+done
+
+echo '========================================================='
+echo "All four problems finished. Results directory: $OUT"
+echo 'Weak scaling:'
+cat "$OUT/problem2_weak.csv"
+echo 'Strong scaling:'
+cat "$OUT/problem3_strong.csv"
+echo '========================================================='

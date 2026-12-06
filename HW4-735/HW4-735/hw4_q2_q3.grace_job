@@ -1,0 +1,91 @@
+#!/bin/bash
+# CSCE 735 HW4: Q2 weak scalability and Q3 strong scalability only
+#SBATCH --export=NONE
+#SBATCH --get-user-env=L
+#SBATCH --job-name=HW4_Q2_Q3
+#SBATCH --time=04:00:00
+#SBATCH --nodes=16
+#SBATCH --ntasks-per-node=4
+#SBATCH --mem=16G
+#SBATCH --output=hw4_q2_q3.%j.out
+#SBATCH --error=hw4_q2_q3.%j.err
+
+set -euo pipefail
+module load intel
+cd "${SLURM_SUBMIT_DIR:-$PWD}"
+
+# The ascending source must contain all nine MPI calls and allow
+# MAX_LIST_SIZE_PER_PROC >= 1310720000 for the p=64 weak-scaling baseline.
+if ! grep -Eq '^#define[[:space:]]+MAX_LIST_SIZE_PER_PROC[[:space:]]+1310720000' qsort_hypercube.cpp; then
+    echo 'ERROR: Set MAX_LIST_SIZE_PER_PROC to at least 1310720000 in qsort_hypercube.cpp.' >&2
+    exit 1
+fi
+mpiicpx -O2 -o qsort_hypercube.exe qsort_hypercube.cpp
+
+OUT="hw4_q2_q3_results_${SLURM_JOB_ID}"
+mkdir -p "$OUT"
+echo "Results directory: $OUT"
+
+# Execute, verify sorted output, and return the elapsed time in seconds.
+run_case() {
+    local p="$1" n="$2" label="$3"
+    local logfile="$OUT/${label}.log" elapsed
+    echo "RUN $label: processes=$p, local_elements=$n" >&2
+    if ! mpirun -np "$p" ./qsort_hypercube.exe "$n" 0 > "$logfile" 2>&1; then
+        cat "$logfile" >&2
+        echo "FAILED: $label (MPI execution)" >&2
+        exit 1
+    fi
+    if ! grep -Fq 'Congratulations. The list has been sorted correctly.' "$logfile"; then
+        cat "$logfile" >&2
+        echo "FAILED: $label (sorting verification)" >&2
+        exit 1
+    fi
+    elapsed=$(awk '/hypercube quicksort time =/ {print $NF; exit}' "$logfile")
+    if [[ -z "$elapsed" ]]; then
+        echo "FAILED: $label (no time found)" >&2
+        exit 1
+    fi
+    echo "PASS $label: ${elapsed}s" >&2
+    printf '%s\n' "$elapsed"
+}
+
+# Baseline shared by Q2 (p=1) and Q3 (all p).
+T1=$(run_case 1 20480000 'baseline_n20480000')
+
+# Q3: strong scaling. Total elements = 20,480,000 for every p.
+echo 'p,local_n,total_n,parallel_seconds,serial_seconds,speedup,efficiency' > "$OUT/problem3_strong.csv"
+for p in 1 2 4 8 16 32 64; do
+    local_n=$((20480000 / p))
+    if (( p == 1 )); then
+        tp="$T1"
+    else
+        tp=$(run_case "$p" "$local_n" "strong_p${p}")
+    fi
+    read -r speedup efficiency < <(awk -v t1="$T1" -v tp="$tp" -v p="$p" \
+        'BEGIN { s=t1/tp; printf "%.8f %.8f\n", s, s/p }')
+    printf '%s,%s,%s,%s,%s,%s,%s\n' "$p" "$local_n" 20480000 "$tp" "$T1" "$speedup" "$efficiency" >> "$OUT/problem3_strong.csv"
+done
+
+# Q2: weak scaling. Local elements = 20,480,000 for every p.
+# Speedup uses a separate single-process baseline with the SAME TOTAL size.
+echo 'p,local_n,total_n,parallel_seconds,serial_seconds,speedup,efficiency' > "$OUT/problem2_weak.csv"
+for p in 1 2 4 8 16 32 64; do
+    total_n=$((20480000 * p))
+    if (( p == 1 )); then
+        tp="$T1"
+        tserial="$T1"
+    else
+        tp=$(run_case "$p" 20480000 "weak_p${p}")
+        tserial=$(run_case 1 "$total_n" "weak_serial_n${total_n}")
+    fi
+    read -r speedup efficiency < <(awk -v t1="$tserial" -v tp="$tp" -v p="$p" \
+        'BEGIN { s=t1/tp; printf "%.8f %.8f\n", s, s/p }')
+    printf '%s,%s,%s,%s,%s,%s,%s\n' "$p" 20480000 "$total_n" "$tp" "$tserial" "$speedup" "$efficiency" >> "$OUT/problem2_weak.csv"
+done
+
+echo '====== Q2 WEAK SCALABILITY ======'
+cat "$OUT/problem2_weak.csv"
+echo '====== Q3 STRONG SCALABILITY ======'
+cat "$OUT/problem3_strong.csv"
+echo "Done. Logs and CSV files: $OUT"

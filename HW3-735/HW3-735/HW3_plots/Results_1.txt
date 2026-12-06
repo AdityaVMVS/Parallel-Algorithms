@@ -1,0 +1,90 @@
+===== k=10 q=5 threads=1 =====
+Matrix size = 1024, Leaf matrix size = 32, Strassen's (s) = 0.7914 s, Standard = not included in merged data
+===== k=10 q=5 threads=48 =====
+Matrix size = 1024, Leaf matrix size = 32, Strassen's (s) = 0.1297 s, Standard = not included in merged data
+===== k=10 q=6 threads=48 =====
+Matrix size = 1024, Leaf matrix size = 64, Strassen's (s) = 1.7230 s, Standard = not included in merged data
+===== k=10 q=7 threads=1 =====
+Matrix size = 1024, Leaf matrix size = 128, Strassen's (s) = 0.7858 s, Standard = not included in merged data
+===== k=10 q=7 threads=48 =====
+Matrix size = 1024, Leaf matrix size = 128, Strassen's (s) = 0.0983 s, Standard = not included in merged data
+===== k=10 q=8 threads=48 =====
+Matrix size = 1024, Leaf matrix size = 256, Strassen's (s) = 0.0975 s, Standard = not included in merged data
+===== k=10 q=9 threads=1 =====
+Matrix size = 1024, Leaf matrix size = 512, Strassen's (s) = 2.9040 s, Standard = not included in merged data
+===== k=10 q=9 threads=48 =====
+Matrix size = 1024, Leaf matrix size = 512, Strassen's (s) = 0.4790 s, Standard = not included in merged data
+===== k=10 q=10 threads=48 =====
+Matrix size = 1024, Leaf matrix size = 1024, Strassen's (s) = 3.1294 s, Standard = not included in merged data
+===== k=11 q=5 threads=1 =====
+Matrix size = 2048, Leaf matrix size = 32, Strassen's (s) = 3.8881 s, Standard = not computed for large matrices
+===== k=11 q=5 threads=48 =====
+Matrix size = 2048, Leaf matrix size = 32, Strassen's (s) = 0.3615 s, Standard = not computed for large matrices
+===== k=11 q=6 threads=48 =====
+Matrix size = 2048, Leaf matrix size = 64, Strassen's (s) = 0.3492 s, Standard = not computed for large matrices
+===== k=11 q=7 threads=1 =====
+Matrix size = 2048, Leaf matrix size = 128, Strassen's (s) = 5.4136 s, Standard = not computed for large matrices
+===== k=11 q=7 threads=48 =====
+Matrix size = 2048, Leaf matrix size = 128, Strassen's (s) = 0.3083 s, Standard = not computed for large matrices
+===== k=11 q=8 threads=48 =====
+Matrix size = 2048, Leaf matrix size = 256, Strassen's (s) = 0.3191 s, Standard = not computed for large matrices
+===== k=11 q=9 threads=1 =====
+Matrix size = 2048, Leaf matrix size = 512, Strassen's (s) = 20.1321 s, Standard = not computed for large matrices
+===== k=11 q=9 threads=48 =====
+Matrix size = 2048, Leaf matrix size = 512, Strassen's (s) = 1.0223 s, Standard = not computed for large matrices
+===== k=11 q=10 threads=48 =====
+Matrix size = 2048, Leaf matrix size = 1024, Strassen's (s) = 3.4805 s, Standard = not computed for large matrices
+===== k=12 q=5 threads=1 =====
+Matrix size = 4096, Leaf matrix size = 32, Strassen's (s) = 26.8063 s, Standard = not computed for large matrices
+===== k=12 q=5 threads=48 =====
+Matrix size = 4096, Leaf matrix size = 32, Strassen's (s) = 1.3427 s, Standard = not computed for large matrices
+===== k=12 q=6 threads=48 =====
+Matrix size = 4096, Leaf matrix size = 64, Strassen's (s) = 1.4026 s, Standard = not computed for large matrices
+===== k=12 q=7 threads=1 =====
+Matrix size = 4096, Leaf matrix size = 128, Strassen's (s) = 37.0711 s, Standard = not computed for large matrices
+===== k=12 q=7 threads=48 =====
+Matrix size = 4096, Leaf matrix size = 128, Strassen's (s) = 1.5017 s, Standard = not computed for large matrices
+===== k=12 q=8 threads=48 =====
+Matrix size = 4096, Leaf matrix size = 256, Strassen's (s) = 1.6028 s, Standard = not computed for large matrices
+===== k=12 q=9 threads=1 =====
+Matrix size = 4096, Leaf matrix size = 512, Strassen's (s) = 140.6348 s, Standard = not computed for large matrices
+===== k=12 q=9 threads=48 =====
+Matrix size = 4096, Leaf matrix size = 512, Strassen's (s) = 5.2448 s, Standard = not computed for large matrices
+===== k=12 q=10 threads=48 =====
+Matrix size = 4096, Leaf matrix size = 1024, Strassen's (s) = 9.1899 s, Standard = not computed for large matrices
+===== k=13 q=5 threads=1 =====
+Matrix size = 8192, Leaf matrix size = 32, Strassen's (s) = 187.9494 s, Standard = not computed for large matrices
+===== k=13 q=5 threads=48 =====
+Matrix size = 8192, Leaf matrix size = 32, Strassen's (s) = 7.4198 s, Standard = not computed for large matrices
+===== k=13 q=6 threads=48 =====
+Matrix size = 8192, Leaf matrix size = 64, Strassen's (s) = 7.4609 s, Standard = not computed for large matrices
+===== k=13 q=7 threads=1 =====
+Matrix size = 8192, Leaf matrix size = 128, Strassen's (s) = 259.1054 s, Standard = not computed for large matrices
+===== k=13 q=7 threads=48 =====
+Matrix size = 8192, Leaf matrix size = 128, Strassen's (s) = 8.7731 s, Standard = not computed for large matrices
+===== k=13 q=8 threads=48 =====
+Matrix size = 8192, Leaf matrix size = 256, Strassen's (s) = 9.4240 s, Standard = not computed for large matrices
+===== k=13 q=9 threads=1 =====
+Matrix size = 8192, Leaf matrix size = 512, Strassen's (s) = 984.1499 s, Standard = not computed for large matrices
+===== k=13 q=9 threads=48 =====
+Matrix size = 8192, Leaf matrix size = 512, Strassen's (s) = 36.7053 s, Standard = not computed for large matrices
+===== k=13 q=10 threads=48 =====
+Matrix size = 8192, Leaf matrix size = 1024, Strassen's (s) = 45.6779 s, Standard = not computed for large matrices
+===== k=14 q=5 threads=1 =====
+Matrix size = 16384, Leaf matrix size = 32, Strassen's (s) = 1315.6018 s, Standard = not computed for large matrices
+===== k=14 q=5 threads=48 =====
+Matrix size = 16384, Leaf matrix size = 32, Strassen's (s) = 42.5069 s, Standard = not computed for large matrices
+===== k=14 q=6 threads=48 =====
+Matrix size = 16384, Leaf matrix size = 64, Strassen's (s) = 46.3929 s, Standard = not computed for large matrices
+===== k=14 q=7 threads=1 =====
+Matrix size = 16384, Leaf matrix size = 128, Strassen's (s) = 1812.7019 s, Standard = not computed for large matrices
+===== k=14 q=7 threads=48 =====
+Matrix size = 16384, Leaf matrix size = 128, Strassen's (s) = 53.6667 s, Standard = not computed for large matrices
+===== k=14 q=8 threads=48 =====
+Matrix size = 16384, Leaf matrix size = 256, Strassen's (s) = 58.9790 s, Standard = not computed for large matrices
+===== k=14 q=9 threads=1 =====
+Matrix size = 16384, Leaf matrix size = 512, Strassen's (s) = 6906.2841 s, Standard = not computed for large matrices
+===== k=14 q=9 threads=48 =====
+Matrix size = 16384, Leaf matrix size = 512, Strassen's (s) = 235.7599 s, Standard = not computed for large matrices
+===== k=14 q=10 threads=48 =====
+Matrix size = 16384, Leaf matrix size = 1024, Strassen's (s) = 294.5724 s, Standard = not computed for large matrices

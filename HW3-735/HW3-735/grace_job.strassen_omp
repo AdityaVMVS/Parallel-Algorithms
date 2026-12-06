@@ -1,0 +1,41 @@
+#!/bin/bash
+## ENVIRONMENT SETTINGS
+#SBATCH --export=NONE
+#SBATCH --get-user-env
+
+## JOB SPECIFICATIONS
+#SBATCH --job-name=strassen_hw3
+#SBATCH --time=04:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=48
+#SBATCH --mem=0
+#SBATCH --output=strassen.%j.out
+
+module load intel
+set -e
+
+cd "$SLURM_SUBMIT_DIR"
+
+# Compile
+icpx -O3 -std=c++17 -qopenmp -o strassen_omp.exe strassen_omp.cpp
+
+export OMP_DYNAMIC=FALSE
+export OMP_PROC_BIND=close
+export OMP_PLACES=cores
+
+for k in 10 11 12 13 14; do
+    for q in 5 7 9; do
+
+        # Single-thread baseline
+        export OMP_NUM_THREADS=1
+        echo "===== k=$k q=$q threads=1 ====="
+        ./strassen_omp.exe $k $q
+
+        # Parallel execution
+        export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
+        echo "===== k=$k q=$q threads=$OMP_NUM_THREADS ====="
+        ./strassen_omp.exe $k $q
+
+    done
+done
